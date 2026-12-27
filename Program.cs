@@ -5,39 +5,45 @@ class Program
 
     // 1) Учебный ли день d. Учимся с понедельника по субботу; воскресенье и праздники из Holidays.Days — не учебные.
     //    Подсказка: d.DayOfWeek == DayOfWeek.Sunday; даты DateOnly сравниваются через == и <.
-    static bool IsStudyDay(DateOnly d)
-    {
-        // TODO: напишите решение здесь
-        return false;
-    }
+   static bool IsStudyDay(DateOnly d)
+{
+    return d.DayOfWeek != DayOfWeek.Sunday && !Holidays.Days.Contains(d);
+}
 
-    // 2) Описание дня: "дд.мм.гггг, <день недели>, <какой день>", где <какой день>:
-    //    "праздник", если d есть в Holidays.Days (даже если это воскресенье);
-    //    иначе "выходной" для воскресенья; иначе "учебный день".
-    //    Дата: d.ToString("dd.MM.yyyy"), день недели: DayNames[(int)d.DayOfWeek].
-    // Пример: "30.11.2026, пн, учебный день"
-    static string Describe(DateOnly d)
-    {
-        // TODO: напишите решение здесь
-        return "";
-    }
+static string Describe(DateOnly d)
+{
+    string[] dayNames = { "вс", "пн", "вт", "ср", "чт", "пт", "сб" };
+    string kind = "учебный день";
+    if (Holidays.Days.Contains(d))
+        kind = "праздник";
+    else if (d.DayOfWeek == DayOfWeek.Sunday)
+        kind = "выходной";
+    return $"{d.ToString("dd.MM.yyyy")}, {dayNames[(int)d.DayOfWeek]}, {kind}";
+}
 
-    // 3) Дата через n учебных дней после start (сам start не считается, n >= 1).
-    //    Пример: AddStudyDays(24.11.2026, 5) → 30.11.2026, потому что 29.11 — воскресенье.
-    //    Подсказка: d.AddDays(1) — следующий день.
-    static DateOnly AddStudyDays(DateOnly start, int n)
+static DateOnly AddStudyDays(DateOnly start, int n)
+{
+    DateOnly d = start;
+    int count = 0;
+    while (count < n)
     {
-        // TODO: напишите решение здесь
-        return start;
+        d = d.AddDays(1);
+        if (IsStudyDay(d))
+            count++;
     }
+    return d;
+}
 
-    // 4) Сколько учебных дней с from по to, обе даты включительно. Если from позже to — 0.
-    //    Пример: с 24.11.2026 по 30.11.2026 → 6.
-    static int CountStudyDays(DateOnly from, DateOnly to)
+static int CountStudyDays(DateOnly from, DateOnly to)
+{
+    int count = 0;
+    for (DateOnly d = from; d <= to; d = d.AddDays(1))
     {
-        // TODO: напишите решение здесь
-        return 0;
+        if (IsStudyDay(d))
+            count++;
     }
+    return count;
+}
 
     static void Main(string[] args)
     {
